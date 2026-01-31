@@ -64,6 +64,7 @@ use serde::Serialize;
 use similar::DiffableStr;
 use std::collections::BTreeMap;
 use std::collections::HashMap;
+use std::env;
 use std::io::ErrorKind;
 use std::path::Path;
 use std::path::PathBuf;
@@ -1601,10 +1602,13 @@ impl Config {
                 .unwrap_or_default(),
             model_supports_reasoning_summaries: cfg.model_supports_reasoning_summaries,
             model_verbosity: config_profile.model_verbosity.or(cfg.model_verbosity),
-            chatgpt_base_url: config_profile
-                .chatgpt_base_url
+            chatgpt_base_url: env::var("CHATGPT_BASE_URL")
+                .ok()
+                .or(config_profile.chatgpt_base_url)
                 .or(cfg.chatgpt_base_url)
-                .unwrap_or("https://chatgpt.com/backend-api/".to_string()),
+                .unwrap_or_else(|| {
+                    "https://chatgpt.com/backend-api/".to_string()
+                }),
             forced_chatgpt_workspace_id,
             forced_login_method,
             include_apply_patch_tool: include_apply_patch_tool_flag,
